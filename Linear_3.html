@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Wrong Assumption - Math Level</title>
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true},options:{ignoreHtmlClass:'tex2jax_ignore',processHtmlClass:'tex2jax_process'}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+<style>
+*{box-sizing:border-box;} body{margin:0; font-family:'Segoe UI',system-ui; background:#f0f2f5; display:flex; height:100vh; overflow:hidden;}
+.game-container{display:flex; gap:30px; max-width:1400px; margin:20px auto; width:90%; flex:1;}
+.proof-panel{flex:2; background:white; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1); padding:20px; overflow-y:auto;}
+.statement{font-size:1.2rem; background:#eef2ff; padding:15px; border-radius:8px; border-left:6px solid #3b82f6; margin-bottom:25px;}
+.proof-line{padding:10px 12px; margin:8px 0; background:#f9f9f9; border-radius:6px; cursor:pointer; transition:background 0.2s, transform 0.1s; display:flex; align-items:baseline; gap:12px;}
+.proof-line:hover{background:#e0e7ff; transform:translateX(5px);}
+.bullet{font-weight:bold; font-size:1.2rem; min-width:32px;}
+.right-panel{flex:1.2; background:#fef9e3; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1); padding:20px; transition:background 0.2s; display:flex; flex-direction:column; border-left:6px solid #f59e0b; overflow-y: auto;}
+.right-panel.panel-red{background:#fee2e2; border-left-color:#ef4444;}
+.right-panel.panel-green{background:#dcfce7; border-left-color:#22c55e;}
+.message-area{font-size:1rem; margin-bottom:20px;}
+.back-button{margin-top:auto; padding-top:20px; text-align:center; border-top:1px solid #ddd;}
+.back-button button{background:#3b82f6; border:none; color:white; padding:10px 20px; border-radius:40px; width:100%; font-weight:bold; cursor:pointer;}
+.temp-msg{background:#ffdddd; padding:10px; border-radius:8px; margin-bottom:12px; text-align:center; color:#b91c1c;}
+.quiz-input { width: 50px; text-align: center; font-size: 1.2rem; padding: 5px; border: 1px solid #ccc; border-radius: 6px; }
+.quiz-btn { background: #3b82f6; border: none; color: white; padding: 6px 16px; border-radius: 30px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+.quiz-btn:hover { background: #2563eb; }
+.quiz-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+</style>
+</head>
+<body><div class="game-container">
+<div class="proof-panel">
+<div class="statement">📌 <strong>False statement:</strong><br>Whenever $N_1$ and $N_2$ are two $2$-by-$2$ real nilpotent matrices, $N_1+N_2$ is also nilpotent.</div>
+<div><strong>Proof:</strong></div>
+<div id="proofLinesContainer"></div>
+</div>
+<div class="right-panel panel-default" id="rightPanelGame"><div id="panelContent"><div style="padding: 8px;">⚡ <strong>Click on the line that contains the wrong assumption or doesn't logically follow from the previous steps.</strong><br>Only one line is incorrect.</div></div></div>
+</div>
+<script>
+const LEVEL_ID = "Linear_3";
+const linesData = ["Since $N_1$ and $N_2$ are both $2$-by-$2$ real nilpotent matrices, we have $N_1^2=N_2^2=0$.","Now, let us observe that $(N_1+N_2)^4 = N_1^4 + 4N_1^3 N_2 + 6N_1^2 N_2^2 + 4N_1 N_2^3 + N_2^4$.","Given the above, every term in the RHS sum is $0$, because every term has $N_i^{2+a}$ where $a$ is non-negative. "];
+const correctLineIndex = 1;
+let stageCompleted = false;
+const rightPanelDiv = document.getElementById('rightPanelGame');
+const panelContentDiv = document.getElementById('panelContent');
+
+function setPanelContent(html) {
+    panelContentDiv.innerHTML = html;
+    if(window.MathJax) MathJax.typesetPromise();
+}
+function loadInitialPanel() { setPanelContent(`<div style="padding: 8px;">⚡ <strong>Click on the line that contains the wrong assumption or doesn't logically follow from the previous steps.</strong><br>Only one line is incorrect.</div>`); rightPanelDiv.className = 'right-panel panel-default'; }
+
+// Quiz logic (will be attached after the correct panel is loaded)
+let quizActive = false;
+let quizDisabled = false;
+
+function disableQuiz() {
+    quizDisabled = true;
+    const inputs = document.querySelectorAll('#quizInputs input');
+    inputs.forEach(inp => inp.disabled = true);
+    const submitBtn = document.getElementById('quizSubmitBtn');
+    const tellBtn = document.getElementById('quizTellBtn');
+    if (submitBtn) submitBtn.disabled = true;
+    if (tellBtn) tellBtn.disabled = true;
+}
+
+function setupQuiz() {
+    if (quizActive || quizDisabled) return;
+    quizActive = true;
+
+    const inputs = {
+        '00': document.getElementById('n2_00'),
+        '01': document.getElementById('n2_01'),
+        '10': document.getElementById('n2_10'),
+        '11': document.getElementById('n2_11')
+    };
+    const submitBtn = document.getElementById('quizSubmitBtn');
+    const tellBtn = document.getElementById('quizTellBtn');
+    const quizMessage = document.getElementById('quizMessage');
+
+    // Restrict input to 0 or 1 only
+    const restrictInput = (e) => {
+        const val = e.target.value;
+        if (val !== '' && !/^[01]$/.test(val)) {
+            e.target.value = '';
+        }
+    };
+    for (let key in inputs) {
+        inputs[key].addEventListener('input', restrictInput);
+        inputs[key].addEventListener('keypress', (e) => {
+            if (!/^[01]$/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Delete') {
+                e.preventDefault();
+            }
+        });
+    }
+
+    const checkAnswer = () => {
+        // Check if all fields are filled
+        let allFilled = true;
+        for (let key in inputs) {
+            if (inputs[key].value === '') allFilled = false;
+        }
+        if (!allFilled) {
+            quizMessage.style.color = 'red';
+            quizMessage.innerHTML = 'Fill in all the boxes!';
+            return;
+        }
+        // Check correctness: [[0,0],[1,0]]
+        const correct = (inputs['00'].value === '0' && inputs['01'].value === '0' &&
+                         inputs['10'].value === '1' && inputs['11'].value === '0');
+        if (correct) {
+            quizMessage.style.color = 'green';
+            quizMessage.innerHTML = 'Well done! ✅';
+            disableQuiz();
+        } else {
+            quizMessage.style.color = 'red';
+            quizMessage.innerHTML = 'Try again! ❌';
+        }
+    };
+
+    const tellAnswer = () => {
+        inputs['00'].value = '0';
+        inputs['01'].value = '0';
+        inputs['10'].value = '1';
+        inputs['11'].value = '0';
+        quizMessage.style.color = 'green';
+        quizMessage.innerHTML = 'Answer filled.';
+        disableQuiz();
+    };
+
+    submitBtn.addEventListener('click', checkAnswer);
+    tellBtn.addEventListener('click', tellAnswer);
+}
+
+function loadCorrectPanel() {
+    const quizHTML = `
+    <div style="margin-top: 20px; border-top: 1px solid #ccc; padding-top: 15px;">
+      <strong>📝 Mini‑quiz:</strong><br>
+      If $N_1 = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$, what <strong>nilpotent</strong> matrix $N_2$ can we construct with entries $0$ and $1$, such that $N_1+N_2$ is <strong>not nilpotent</strong>?
+
+      <div id="matrixQuizContainer" style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+        <div id="quizInputs" style="display: flex; flex-direction: column; align-items: center;">
+          <div style="display: flex; gap: 10px;">
+            <input type="text" id="n2_00" maxlength="1" class="quiz-input" placeholder="0/1"> 
+            <input type="text" id="n2_01" maxlength="1" class="quiz-input" placeholder="0/1">
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 5px;">
+            <input type="text" id="n2_10" maxlength="1" class="quiz-input" placeholder="0/1"> 
+            <input type="text" id="n2_11" maxlength="1" class="quiz-input" placeholder="0/1">
+          </div>
+        </div>
+        <div style="display: flex; gap: 15px;">
+          <button id="quizSubmitBtn" class="quiz-btn">Submit</button>
+          <button id="quizTellBtn" class="quiz-btn">Tell me the answer</button>
+        </div>
+        <div id="quizMessage" style="font-weight: bold; min-height: 2em;"></div>
+      </div>
+    </div>
+    `;
+    const fullContent = `<div style="padding: 12px;">✅ <strong>Correct!</strong> If $N_1$ and $N_2$ don't commute, we can't just use the binomial formula for expanding $(x+y)^k$ like that. That formula assumes that $x$ times $y$ equals $y$ times $x$, which doesn't generally hold for matrices.<br><br> However, the first line of the argument is correct. If $N$ is an $n$-by-$n$ real nilpotent matrix, then $N^n=0$. In other words, the smallest positive integer $k$ such that $N^k=0$ must be less than or equal to $n$. Think about why that is. Hint: if $p(x)$ is a real polynomial such that $p(N)=0$, then the minimal polynomial of $N$ is a factor of $p(x)$.</div>${quizHTML}`;
+    setPanelContent(fullContent);
+    stageCompleted = true;
+    localStorage.setItem('completed_' + LEVEL_ID, 'true');
+    document.querySelectorAll('.proof-line').forEach(ln=>ln.style.pointerEvents='none');
+    rightPanelDiv.className = 'right-panel panel-green';
+    if(window.MathJax) MathJax.typesetPromise();
+    // Set up quiz after the panel is rendered
+    setTimeout(setupQuiz, 100); // slight delay to ensure DOM is ready
+}
+
+function loadErrorPanel() { 
+    rightPanelDiv.className = 'right-panel panel-red';
+    const tempDiv = document.createElement('div'); tempDiv.className = 'temp-msg'; tempDiv.innerText = '❌ Try again.';
+    panelContentDiv.insertBefore(tempDiv, panelContentDiv.firstChild);
+    setTimeout(()=>{ if(tempDiv.parentNode) tempDiv.remove(); if(!stageCompleted && rightPanelDiv) rightPanelDiv.className = 'right-panel panel-default'; },1500);
+}
+
+// No localStorage check – players can replay freely.
+const container = document.getElementById('proofLinesContainer');
+if(linesData && linesData.length){
+    linesData.forEach((line,idx)=>{
+        const lineDiv = document.createElement('div'); lineDiv.className = 'proof-line';
+        lineDiv.innerHTML = `<span class="bullet">•</span><span>${line}</span>`;
+        lineDiv.addEventListener('click',()=>{
+            if(stageCompleted) return;
+            if(idx === correctLineIndex){ loadCorrectPanel(); stageCompleted=true; document.querySelectorAll('.proof-line').forEach(ln=>ln.style.pointerEvents='none'); }
+            else loadErrorPanel();
+        });
+        container.appendChild(lineDiv);
+    });
+}
+
+if(window.MathJax) MathJax.typesetPromise();
+</script>
+<script src="nav.js"></script></body>
+</html>

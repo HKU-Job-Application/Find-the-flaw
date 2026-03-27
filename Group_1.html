@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Wrong Assumption - Math Level</title>
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true},options:{ignoreHtmlClass:'tex2jax_ignore',processHtmlClass:'tex2jax_process'}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+<style>
+*{box-sizing:border-box;} body{margin:0; font-family:'Segoe UI',system-ui; background:#f0f2f5; display:flex; height:100vh; overflow:hidden;}
+.game-container{display:flex; gap:30px; max-width:1400px; margin:20px auto; width:90%; flex:1;}
+.proof-panel{flex:2; background:white; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1); padding:20px; overflow-y:auto;}
+.statement{font-size:1.2rem; background:#eef2ff; padding:15px; border-radius:8px; border-left:6px solid #3b82f6; margin-bottom:25px;}
+.proof-line{padding:10px 12px; margin:8px 0; background:#f9f9f9; border-radius:6px; cursor:pointer; transition:background 0.2s, transform 0.1s; display:flex; align-items:baseline; gap:12px;}
+.proof-line:hover{background:#e0e7ff; transform:translateX(5px);}
+.bullet{font-weight:bold; font-size:1.2rem; min-width:32px;}
+.right-panel{flex:1.2; background:#fef9e3; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1); padding:20px; transition:background 0.2s; display:flex; flex-direction:column; border-left:6px solid #f59e0b;}
+.right-panel.panel-red{background:#fee2e2; border-left-color:#ef4444;}
+.right-panel.panel-green{background:#dcfce7; border-left-color:#22c55e;}
+.message-area{font-size:1rem; margin-bottom:20px;}
+.back-button{margin-top:auto; padding-top:20px; text-align:center; border-top:1px solid #ddd;}
+.back-button button{background:#3b82f6; border:none; color:white; padding:10px 20px; border-radius:40px; width:100%; font-weight:bold; cursor:pointer;}
+.temp-msg{background:#ffdddd; padding:10px; border-radius:8px; margin-bottom:12px; text-align:center; color:#b91c1c;}
+
+/* Quiz specific styles */
+.trivial-centre-quiz {
+    font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+    background: transparent;
+    padding: 4px 0 12px 0;
+    max-width: 100%;
+    color: #1e293b;
+}
+.trivial-centre-quiz p {
+    margin: 0 0 12px 0;
+    line-height: 1.45;
+}
+.trivial-centre-quiz strong {
+    color: #0f3b2c;
+}
+.groups-list {
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin: 16px 0 18px 0;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+}
+.group-item {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 1rem;
+    line-height: 1.4;
+    padding: 2px 0;
+}
+.group-item:last-child {
+    margin-bottom: 0;
+}
+.group-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    cursor: pointer;
+    accent-color: #2c7a4d;
+}
+.group-item label {
+    cursor: pointer;
+    font-weight: 450;
+    color: #0f172a;
+    transition: color 0.1s;
+}
+.group-item input[type="checkbox"]:disabled + label,
+.group-item input[type="checkbox"]:disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+.button-bar {
+    display: flex;
+    gap: 16px;
+    margin: 20px 0 16px 0;
+    flex-wrap: wrap;
+}
+.quiz-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    padding: 8px 20px;
+    border-radius: 40px;
+    font-size: 0.9rem;
+    font-weight: 550;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #1e293b;
+    box-shadow: 0 1px 1px rgba(0,0,0,0.02);
+}
+.quiz-btn-primary {
+    background: #2c7a4d;
+    border-color: #1e5a3a;
+    color: white;
+}
+.quiz-btn-primary:hover:not(:disabled) {
+    background: #1e5a3a;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+.quiz-btn-secondary {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+.quiz-btn-secondary:hover:not(:disabled) {
+    background: #e2e8f0;
+    border-color: #94a3b8;
+}
+.quiz-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    background: #eef2f6;
+}
+.message-area {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    min-height: 48px;
+}
+.message-success {
+    background: #e6f7ec;
+    color: #14532d;
+    border-left: 4px solid #2c7a4d;
+}
+.message-error {
+    background: #fee9e6;
+    color: #b91c1c;
+    border-left: 4px solid #dc2626;
+}
+</style>
+</head>
+<body><div class="game-container">
+<div class="proof-panel">
+<div class="statement">📌 <strong>TRUE statement:</strong><br>If a prime number $p$ divides the cardinality of a group $G$, then there exists an element $g\in G$ of order $p$. <br><br> In this exercise please suppose that the person who is giving the flawed proof below has already given a correct proof some pages ago for the <strong>abelian</strong> case, which is in fact easier than the non-abelian case.</div>
+<div><strong>Proof:</strong></div>
+<div id="proofLinesContainer"></div>
+</div>
+<div class="right-panel panel-default" id="rightPanelGame"><div id="panelContent"><div style="padding: 8px;">⚡ <strong>Click on the line that contains the wrong assumption or doesn't logically follow from the previous steps.</strong><br>Only one line is incorrect.</div></div></div>
+</div>
+<script>
+const LEVEL_ID = "Group_1";
+const linesData = ["We do it by induction on the cardinality of $G$.","If $|G|=p$, then $G$ is cyclic. Trivial.","Suppose for some $n>1$ that the statement has been proven for all cases where $|G|< np$. Let's consider now a case where $|G|=np$.","Let $Z(G)$ denote the centre of $G$. Since we must have $|Z(G)|>1$, we know that $\\bigg|\\dfrac{G}{Z(G)}\\bigg|< np$.","We now have two possibilities: either $p$ doesn't divide $\\bigg|\\dfrac{G}{Z(G)}\\bigg|$, or $p$ does divide it.","If $p$ doesn't divide $\\bigg|\\dfrac{G}{Z(G)}\\bigg|$, then the fact that $p$ divides $|G|$ means that $p$ divides $|Z(G)|$. In this case, given that $Z(G)$ is abelian, we're done.","If $p$ does divide $\\bigg|\\dfrac{G}{Z(G)}\\bigg|$, then by the inductive assumption there exists some $x$ in $G-Z(G)$, such that $x^p$ is in $Z(G)$. This means that the cyclic subgroup generated by $x$ has cardinality divisible by $p$."];
+const correctLineIndex = 3;
+let stageCompleted = false;
+const rightPanelDiv = document.getElementById('rightPanelGame');
+const panelContentDiv = document.getElementById('panelContent');
+
+// Helper to set panel content and trigger MathJax
+function setPanelContent(html) {
+    panelContentDiv.innerHTML = html;
+    if(window.MathJax) MathJax.typesetPromise();
+}
+
+// Initial state
+function loadInitialPanel() { 
+    setPanelContent(`<div style="padding: 8px;">⚡ <strong>Click on the line that contains the wrong assumption or doesn't logically follow from the previous steps.</strong><br>Only one line is incorrect.</div>`); 
+    rightPanelDiv.className = 'right-panel panel-default'; 
+}
+
+// This is the quiz that will be shown when the correct line is clicked
+function loadCorrectPanel() { 
+    // Build the quiz HTML
+    const quizHTML = `
+    <div class="trivial-centre-quiz" id="trivialCentreQuizRoot">
+        <p>
+            ✅ <strong>Correct!</strong> The step just assumes that $|Z(G)|>1$, which isn't always true. 
+            Some groups have a trivial centre i.e. $Z(G)$ is only the identity element.
+        </p>
+        <p>
+            Here's a list of groups. Tick <strong>every</strong> box that has a group with a trivial centre.
+        </p>
+        <div class="groups-list" id="groupsContainer">
+            <div class="group-item">
+                <input type="checkbox" id="cb_s4" class="group-checkbox" data-correct="true">
+                <label for="cb_s4">The symmetric group on $4$ elements, i.e. $S_4$</label>
+            </div>
+            <div class="group-item">
+                <input type="checkbox" id="cb_a4" class="group-checkbox" data-correct="true">
+                <label for="cb_a4">The alternating group on $4$ elements, i.e. $A_4$</label>
+            </div>
+            <div class="group-item">
+                <input type="checkbox" id="cb_c4" class="group-checkbox" data-correct="false">
+                <label for="cb_c4">The cyclic group with $4$ elements</label>
+            </div>
+            <div class="group-item">
+                <input type="checkbox" id="cb_pow4" class="group-checkbox" data-correct="false">
+                <label for="cb_pow4">The group of powers of $4$ (i.e. $...4^{-2},4^{-1},4^{0},4^{1},4^{2}...$) under multiplication</label>
+            </div>
+            <div class="group-item">
+                <input type="checkbox" id="cb_gl4" class="group-checkbox" data-correct="false">
+                <label for="cb_gl4">The group of all real invertible $4$-by-$4$ matrices under multiplication</label>
+            </div>
+        </div>
+        <div class="button-bar">
+            <button id="submitBtn" class="quiz-btn quiz-btn-primary">Submit</button>
+            <button id="tellBtn" class="quiz-btn quiz-btn-secondary">Tell Me The Answer</button>
+        </div>
+        <div id="quizMessageArea" class="message-area"></div>
+    </div>
+    `;
+    
+    setPanelContent(quizHTML);
+    rightPanelDiv.className = 'right-panel panel-green';
+    stageCompleted = true;
+    
+    // Disable further clicks on proof lines
+    document.querySelectorAll('.proof-line').forEach(ln => ln.style.pointerEvents = 'none');
+    
+    // Initialize quiz logic after DOM is ready
+    initQuiz();
+    
+localStorage.setItem('completed_' + LEVEL_ID, 'true');
+}
+
+// Quiz logic (initialised after panel content is set)
+function initQuiz() {
+    const checkboxes = document.querySelectorAll('#groupsContainer .group-checkbox');
+    const submitBtn = document.getElementById('submitBtn');
+    const tellBtn = document.getElementById('tellBtn');
+    const messageDiv = document.getElementById('quizMessageArea');
+    
+    let isCompleted = false;  // whether the quiz has been correctly answered (freeze state)
+    
+    // Helper functions
+    function disableCheckboxes(disabled) {
+        checkboxes.forEach(cb => cb.disabled = disabled);
+    }
+    
+    function setButtonsEnabled(enabled) {
+        submitBtn.disabled = !enabled;
+        tellBtn.disabled = !enabled;
+    }
+    
+    function setMessage(text, type) {
+        messageDiv.textContent = text;
+        messageDiv.classList.remove('message-success', 'message-error');
+        if (type === 'success') messageDiv.classList.add('message-success');
+        else if (type === 'error') messageDiv.classList.add('message-error');
+    }
+    
+    function isAnswerCorrect() {
+        let allCorrectChecked = true;
+        let anyIncorrectChecked = false;
+        for (let cb of checkboxes) {
+            const isCorrectGroup = cb.getAttribute('data-correct') === 'true';
+            const isChecked = cb.checked;
+            if (isCorrectGroup && !isChecked) allCorrectChecked = false;
+            if (!isCorrectGroup && isChecked) anyIncorrectChecked = true;
+        }
+        return allCorrectChecked && !anyIncorrectChecked;
+    }
+    
+    function finalizeAsCorrect() {
+        if (isCompleted) return;
+        isCompleted = true;
+        disableCheckboxes(true);
+        setButtonsEnabled(false);
+        setMessage('Well done!', 'success');
+    }
+    
+    function setCorrectCheckboxesState() {
+        for (let cb of checkboxes) {
+            const isCorrect = cb.getAttribute('data-correct') === 'true';
+            cb.checked = isCorrect;
+        }
+    }
+    
+    // Submit handler
+    submitBtn.onclick = () => {
+        if (isCompleted) return;
+        if (isAnswerCorrect()) {
+            finalizeAsCorrect();
+        } else {
+            setMessage('Try again!', 'error');
+        }
+    };
+    
+    // Tell Me The Answer handler
+    tellBtn.onclick = () => {
+        if (isCompleted) return;
+        // Set checkboxes to correct configuration
+        setCorrectCheckboxesState();
+        // Freeze everything and show success
+        finalizeAsCorrect();
+    };
+    
+    // Initial state: all checkboxes enabled, both buttons enabled, message empty
+    disableCheckboxes(false);
+    setButtonsEnabled(true);
+    setMessage('', '');
+    
+    // Ensure checkboxes start unchecked (fresh start)
+    for (let cb of checkboxes) cb.checked = false;
+}
+
+// Error panel (red flash)
+function loadErrorPanel() { 
+    rightPanelDiv.className = 'right-panel panel-red';
+    const tempDiv = document.createElement('div'); 
+    tempDiv.className = 'temp-msg'; 
+    tempDiv.innerText = '❌ Try again.';
+    panelContentDiv.insertBefore(tempDiv, panelContentDiv.firstChild);
+    setTimeout(()=>{ 
+        if(tempDiv.parentNode) tempDiv.remove(); 
+        if(!stageCompleted && rightPanelDiv) rightPanelDiv.className = 'right-panel panel-default'; 
+    }, 1500);
+}
+
+// Build proof lines container
+const container = document.getElementById('proofLinesContainer');
+if(linesData && linesData.length){
+    linesData.forEach((line, idx) => {
+        const lineDiv = document.createElement('div'); 
+        lineDiv.className = 'proof-line';
+        lineDiv.innerHTML = `<span class="bullet">•</span><span>${line}</span>`;
+        lineDiv.addEventListener('click', () => {
+            if(stageCompleted) return;
+            if(idx === correctLineIndex){ 
+                loadCorrectPanel(); 
+                stageCompleted = true; 
+                document.querySelectorAll('.proof-line').forEach(ln => ln.style.pointerEvents = 'none');
+            } else {
+                loadErrorPanel();
+            }
+        });
+        container.appendChild(lineDiv);
+    });
+}
+
+// Go back button
+
+
+// Initial MathJax render
+if(window.MathJax) MathJax.typesetPromise();
+</script>
+<script src="nav.js"></script></body>
+</html>

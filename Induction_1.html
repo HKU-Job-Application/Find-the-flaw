@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Wrong Assumption - Math Level</title>
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true},options:{ignoreHtmlClass:'tex2jax_ignore',processHtmlClass:'tex2jax_process'}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+<style>
+*{box-sizing:border-box;} body{margin:0; font-family:'Segoe UI',system-ui; background:#f0f2f5; display:flex; height:100vh; overflow:hidden;}
+.game-container{display:flex; gap:30px; max-width:1400px; margin:20px auto; width:90%; flex:1;}
+.proof-panel{flex:2; background:white; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1); padding:20px; overflow-y:auto;}
+.statement{font-size:1.2rem; background:#eef2ff; padding:15px; border-radius:8px; border-left:6px solid #3b82f6; margin-bottom:25px;}
+.proof-line{padding:10px 12px; margin:8px 0; background:#f9f9f9; border-radius:6px; cursor:pointer; transition:background 0.2s, transform 0.1s; display:flex; align-items:baseline; gap:12px;}
+.proof-line:hover{background:#e0e7ff; transform:translateX(5px);}
+.bullet{font-weight:bold; font-size:1.2rem; min-width:32px;}
+.right-panel{flex:1.2; background:#fef9e3; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1); padding:20px; transition:background 0.2s; display:flex; flex-direction:column; border-left:6px solid #f59e0b;}
+.right-panel.panel-red{background:#fee2e2; border-left-color:#ef4444;}
+.right-panel.panel-green{background:#dcfce7; border-left-color:#22c55e;}
+.message-area{font-size:1rem; margin-bottom:20px;}
+.back-button{margin-top:auto; padding-top:20px; text-align:center; border-top:1px solid #ddd;}
+.back-button button{background:#3b82f6; border:none; color:white; padding:10px 20px; border-radius:40px; width:100%; font-weight:bold; cursor:pointer;}
+.temp-msg{background:#ffdddd; padding:10px; border-radius:8px; margin-bottom:12px; text-align:center; color:#b91c1c;}
+</style>
+</head>
+<body><div class="game-container">
+<div class="proof-panel">
+<div class="statement">📌 <strong>False statement:</strong><br>For every $n\in\mathbb{Z^+}$, if $x,y\in\mathbb{Z^+}$ with $\max(x,y)=n$, then $x=y$.</div>
+<div><strong>Proof:</strong></div>
+<div id="proofLinesContainer"></div>
+</div>
+<div class="right-panel panel-default" id="rightPanelGame"><div id="panelContent"><div style="padding: 8px;">⚡ <strong>Click on the line that contains the wrong assumption or doesn't logically follow from the previous steps.</strong><br>Only one line is incorrect.</div></div></div>
+</div>
+<script>
+const LEVEL_ID = "Induction_1";
+const linesData = ["Base case: $n=1$.","For any two positive integers whose maximum is $1$, they must both be $1$.","Inductive step: We assume that the statement is proven for all positive integers $n\\leq k$, where $k$ itself is any given positive integer.","If $x,y\\in\\mathbb{Z}^+$ satisfy $\\max(x,y)=k+1$, then $\\max(x-1,y-1)=k$.","By the inductive assumption, we know that $x-1=y-1$.","Therefore, $x=y$."];
+const correctLineIndex = 4;
+let stageCompleted = false;
+const rightPanelDiv = document.getElementById('rightPanelGame');
+const panelContentDiv = document.getElementById('panelContent');
+
+function setPanelContent(html) {
+    panelContentDiv.innerHTML = html;
+    if(window.MathJax) MathJax.typesetPromise();
+}
+function loadInitialPanel() { setPanelContent(`<div style="padding: 8px;">⚡ <strong>Click on the line that contains the wrong assumption or doesn't logically follow from the previous steps.</strong><br>Only one line is incorrect.</div>`); rightPanelDiv.className = 'right-panel panel-default'; }
+function loadCorrectPanel() { 
+    setPanelContent(`<div style="padding: 12px;">✅ <strong>Correct!</strong> The inductive step allows $k$ to be any given positive integer, including $1$. Let $k=1$. We know that if $x$ and $y$ are <strong>positive</strong> integers and their maximum is $1$, then $x=y$. Now, you can say that if $x'$ and $y'$ are positive integers such that their maximum is $2$, then indeed the maximum of $x'-1$ and $y'-1$ logically has to be $2-1=1$. However, this doesn't mean that $x'-1$ has to be a positive integer! We could have arranged for $x'=1$ (i.e. $x'-1=0$) and $y'=2$. Before jumping to the false conclusion that $x'-1=y'-1$, you must prove that $x'-1$ is a positive integer. And you can't use the inductive assumption to prove that.</div>`); 
+    stageCompleted = true;
+localStorage.setItem('completed_' + LEVEL_ID, 'true');
+    document.querySelectorAll('.proof-line').forEach(ln=>ln.style.pointerEvents='none');
+    rightPanelDiv.className = 'right-panel panel-green';
+    if(window.MathJax) MathJax.typesetPromise();
+}
+function loadErrorPanel() { 
+    rightPanelDiv.className = 'right-panel panel-red';
+    const tempDiv = document.createElement('div'); tempDiv.className = 'temp-msg'; tempDiv.innerText = '❌ Try again.';
+    panelContentDiv.insertBefore(tempDiv, panelContentDiv.firstChild);
+    setTimeout(()=>{ if(tempDiv.parentNode) tempDiv.remove(); if(!stageCompleted && rightPanelDiv) rightPanelDiv.className = 'right-panel panel-default'; },1500);
+}
+
+// No localStorage check – players can replay freely.
+const container = document.getElementById('proofLinesContainer');
+if(linesData && linesData.length){
+    linesData.forEach((line,idx)=>{
+        const lineDiv = document.createElement('div'); lineDiv.className = 'proof-line';
+        lineDiv.innerHTML = `<span class="bullet">•</span><span>${line}</span>`;
+        lineDiv.addEventListener('click',()=>{
+            if(stageCompleted) return;
+            if(idx === correctLineIndex){ loadCorrectPanel(); stageCompleted=true; document.querySelectorAll('.proof-line').forEach(ln=>ln.style.pointerEvents='none'); }
+            else loadErrorPanel();
+        });
+        container.appendChild(lineDiv);
+    });
+}
+
+if(window.MathJax) MathJax.typesetPromise();
+</script>
+<script src="nav.js"></script></body></html>

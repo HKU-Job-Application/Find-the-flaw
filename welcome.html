@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Game – Spot the Mistake</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .welcome-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px 35px;
+        }
+        .welcome-header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2rem;
+        }
+        .welcome-header p {
+            margin: 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 30px 35px;
+        }
+        .intro-text {
+            background: #eef2ff;
+            padding: 20px 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            border-left: 5px solid #3b82f6;
+        }
+        .intro-text p {
+            margin: 0 0 12px 0;
+        }
+        .intro-text p:last-child {
+            margin-bottom: 0;
+        }
+        .instructions {
+            background: #fef9e3;
+            padding: 20px 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            border-left: 5px solid #f59e0b;
+        }
+        .instructions h3 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            color: #b45309;
+        }
+        .level-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 25px 0 15px;
+        }
+        .level-item {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0;
+        }
+        .level-item:hover {
+            transform: translateX(5px);
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+        .level-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .level-status {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .completed {
+            color: #16a34a;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .completed::before {
+            content: "✓";
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .not-completed {
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .not-completed::before {
+            content: "○";
+            font-size: 1.2rem;
+        }
+        .play-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 6px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+        .play-btn:hover {
+            background: #2563eb;
+        }
+        hr {
+            margin: 25px 0 20px;
+            border: none;
+            border-top: 1px solid #e2e8f0;
+        }
+        .footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.8rem;
+            margin-top: 20px;
+            padding-top: 10px;
+        }
+        @media (max-width: 640px) {
+            .content {
+                padding: 20px;
+            }
+            .level-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .level-status {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="welcome-header">
+        <h1>📐 Spot the Mathematical Mistake</h1>
+        <p>Sharpen your proof‑reading skills & logical thinking</p>
+    </div>
+    <div class="content">
+        <div class="intro-text">
+            <p>👋 <strong>Hi! Thanks for playing this game.</strong> It's about spotting errors in mathematical proofs. I hope this helps you to spot your own and to sharpen your mathematical thinking.</p>
+        </div>
+
+        <div class="instructions">
+            <h3>🎮 How the game works</h3>
+            <ul style="margin: 0; padding-left: 1.2rem;">
+                <li>Each level is headed by a statement. I will let you know if the statement is true or false.</li>
+                <li>The lines below are lines of a "proof" of the statement. <strong>Exactly one line is wrong</strong> – in other words, that line makes a wrong assumption or does not logically follow from the previous lines. I have, to the best of my ability, made sure that only one line is wrong.</li>
+                <li>Find which line is wrong, and click on it.</li>
+                <li>You will then see on the right an explanation, as well as possibly a further task related to that line.</li>
+                <li>At any moment, you can jump to the next level, go back to the previous level or return to this welcome page. Within the same sitting (as long as you don't close the game), the welcome page will record the levels in which you have already spotted the wrong line.</li>
+            </ul>
+        </div>
+
+        <h2>📚 Choose a level</h2>
+        <div id="levelList" class="level-list">
+            <!-- levels will be inserted here by JavaScript -->
+            <div class="level-item">Loading levels...</div>
+        </div>
+        <div class="footer">
+            ✅ Completed levels are marked with a checkmark. Click any level to play. Your progress is saved automatically in your browser.
+        </div>
+    </div>
+</div>
+
+<script>
+    // List of your levels – order matters for "previous/next" buttons in level pages.
+    // Filenames must match exactly the files in the same folder.
+    const levels = [
+        { id: "Calculus_1",   name: "Calculus 1",   filename: "Calculus_1.html" },
+        { id: "Complex_1",    name: "Complex 1",    filename: "Complex_1.html" },
+        { id: "Group_1",      name: "Group Theory 1", filename: "Group_1.html" },
+        { id: "Induction_1",  name: "Induction 1",  filename: "Induction_1.html" },
+        { id: "Linear_1",     name: "Linear Algebra 1", filename: "Linear_1.html" },
+        { id: "Linear_2",     name: "Linear Algebra 2", filename: "Linear_2.html" },
+    { id: "Linear_3",     name: "Linear Algebra 3", filename: "Linear_3.html" },   // ← new level
+        { id: "Real_1",       name: "Real Analysis 1", filename: "Real_1.html" }
+    ];
+
+    // Helper: get completion status from localStorage
+    function isLevelCompleted(levelId) {
+        return localStorage.getItem('completed_' + levelId) === 'true';
+    }
+
+    // Render the level list
+    function renderLevels() {
+        const container = document.getElementById('levelList');
+        if (!container) return;
+
+        container.innerHTML = levels.map(level => {
+            const completed = isLevelCompleted(level.id);
+            const statusHtml = completed
+                ? '<span class="completed">Completed</span>'
+                : '<span class="not-completed">Not completed</span>';
+            return `
+                <div class="level-item">
+                    <div class="level-name">${escapeHtml(level.name)}</div>
+                    <div class="level-status">
+                        ${statusHtml}
+                        <a href="${level.filename}" class="play-btn">Play</a>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // simple escaping to avoid XSS
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Initial render
+    renderLevels();
+
+    // Optional: listen for storage events if you want to update the list when a level is completed in another tab
+    // (not strictly necessary, but nice)
+    window.addEventListener('storage', function(e) {
+        if (e.key && e.key.startsWith('completed_')) {
+            renderLevels();
+        }
+    });
+</script>
+</body>
+</html>

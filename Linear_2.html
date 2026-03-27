@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wrong Assumption - Math Level (Matrix Challenge)</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: {
+    ignoreHtmlClass: 'tex2jax_ignore',
+    processHtmlClass: 'tex2jax_process'
+  }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui;
+  background: #f0f2f5;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+.game-container {
+  display: flex;
+  gap: 30px;
+  max-width: 1400px;
+  margin: 20px auto;
+  width: 90%;
+  flex: 1;
+}
+.proof-panel {
+  flex: 2;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  padding: 20px;
+  overflow-y: auto;
+}
+.statement {
+  font-size: 1.2rem;
+  background: #eef2ff;
+  padding: 15px;
+  border-radius: 8px;
+  border-left: 6px solid #3b82f6;
+  margin-bottom: 25px;
+}
+.proof-line {
+  padding: 10px 12px;
+  margin: 8px 0;
+  background: #f9f9f9;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.proof-line:hover {
+  background: #e0e7ff;
+  transform: translateX(5px);
+}
+.bullet {
+  font-weight: bold;
+  font-size: 1.2rem;
+  min-width: 32px;
+}
+.right-panel {
+  flex: 1.2;
+  background: #fef9e3;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  padding: 20px;
+  transition: background 0.2s;
+  display: flex;
+  flex-direction: column;
+  border-left: 6px solid #f59e0b;
+  overflow-y: auto;
+}
+.right-panel.panel-red {
+  background: #fee2e2;
+  border-left-color: #ef4444;
+}
+.right-panel.panel-green {
+  background: #dcfce7;
+  border-left-color: #22c55e;
+}
+.message-area {
+  font-size: 1rem;
+  margin-bottom: 20px;
+}
+.back-button {
+  margin-top: auto;
+  padding-top: 20px;
+  text-align: center;
+  border-top: 1px solid #ddd;
+}
+.back-button button {
+  background: #3b82f6;
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 40px;
+  width: 100%;
+  font-weight: bold;
+  cursor: pointer;
+}
+.temp-msg {
+  background: #ffdddd;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  text-align: center;
+  color: #b91c1c;
+}
+/* matrix quiz styles */
+.matrix-challenge {
+  margin-top: 8px;
+}
+.matrices-container {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+  align-items: flex-start;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 70px);
+  gap: 12px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.matrix-input {
+  width: 70px;
+  height: 70px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 500;
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  background: white;
+  transition: 0.1s;
+  font-family: monospace;
+}
+.matrix-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px #bfdbfe;
+}
+.matrix-input:disabled {
+  background: #eef2ff;
+  color: #1e293b;
+  border-color: #94a3b8;
+}
+.matrix-challenge strong {
+  display: block;
+  text-align: center;
+  margin-bottom: 8px;
+  font-size: 1.05rem;
+}
+.action-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin: 20px 0 12px;
+  flex-wrap: wrap;
+}
+.action-buttons button {
+  background: #3b82f6;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 40px;
+  font-weight: 600;
+  cursor: pointer;
+  color: white;
+  font-size: 0.85rem;
+  transition: 0.1s;
+}
+.action-buttons button:hover:not(:disabled) {
+  background: #2563eb;
+  transform: scale(1.02);
+}
+.action-buttons button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+.submit-msg, .hint-msg {
+  margin: 12px 0 8px;
+  padding: 8px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.answer-listing {
+  max-height: 450px;
+  overflow-y: auto;
+  padding-right: 5px;
+  margin-top: 12px;
+}
+.group-line {
+  background: #f1f5f9;
+  padding: 10px;
+  margin: 12px 0;
+  border-radius: 12px;
+  font-family: monospace;
+  overflow-x: auto;
+  white-space: normal;
+  word-break: break-word;
+  text-align: center;
+}
+hr {
+  margin: 18px 0;
+}
+</style>
+</head>
+<body>
+<div class="game-container">
+  <div class="proof-panel">
+    <div class="statement">📌 <strong>False statement:</strong><br>Every square matrix with complex entries is diagonalisable.</div>
+    <div><strong>Proof:</strong></div>
+    <div id="proofLinesContainer"></div>
+  </div>
+  <div class="right-panel" id="rightPanelGame">
+    <div id="panelContent">
+      <div style="padding: 8px;">⚡ <strong>Click on the line that contains the wrong assumption or doesn't logically follow from the previous steps.</strong><br>Only one line is incorrect.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- Level configuration ----------
+const LEVEL_ID = "Linear_2";
+const linesData = [
+  "Let $X$ be a square matrix with complex entries.",
+  "Let $C(x)=\\displaystyle\\prod_i (x-a_i)^{r_i}$ be the factorisation of the characteristic polynomial of $X$, in which all repeated roots are grouped into one term (so that $a_1=a_2$ etc. is not possible).",
+  "Let $\\displaystyle C_j(x)=\\prod_{i\\neq j} (x-a_i)^{r_i}$. In the case where $C(x)$ has only one root $a_1$, this definition gives $C_1(x)=C(x)$.",
+  "The image of $C_j(X)$ is an eigenspace of $X$, of eigenvalue $a_j$ and dimension $r_j$.",
+  "If this defines more than one eigenspace, the eigenspaces are all linearly independent as $j$ ranges, because of the different eigenvalues.",
+  "But since the dimensions of the eigenspaces must add up to $\\displaystyle\\sum_i r_i=\\deg C(x)$ which is the dimension of the whole vector space, the whole vector space is a direct sum of eigenspaces.",
+  "The above means that $C$ is diagonalisable."
+];
+const correctLineIndex = 3;   // line "The image of C_j(X) is an eigenspace ..." is false
+let stageCompleted = false;
+let quizSolved = false;        // track if the matrix puzzle was solved
+let quizActive = false;        // flag to know if quiz has been built
+
+const rightPanelDiv = document.getElementById('rightPanelGame');
+const panelContentDiv = document.getElementById('panelContent');
+
+function setPanelContent(html) {
+  panelContentDiv.innerHTML = html;
+  if(window.MathJax) MathJax.typesetPromise();
+}
+
+function loadInitialPanel() {
+  setPanelContent(`<div style="padding: 8px;">⚡ <strong>Click on the line that contains the wrong assumption or doesn't logically follow from the previous steps.</strong><br>Only one line is incorrect.</div>`);
+  rightPanelDiv.className = 'right-panel';
+  stageCompleted = false;
+  quizSolved = false;
+  quizActive = false;
+}
+
+// ---------- QUIZ LOGIC: non‑diagonalisable 2x2 matrices with entries 0 or 1 ----------
+// Condition: repeated eigenvalue (Δ=0) AND matrix ≠ λI   (defective)
+// Valid matrices: [[0,1],[0,0]], [[0,0],[1,0]], [[1,1],[0,1]], [[1,0],[1,1]]
+function isNonDiagonalisableZeroOne(matrixEntries) {
+  const [a,b,c,d] = matrixEntries;
+  const trace = a + d;
+  const det = a*d - b*c;
+  const discriminant = trace*trace - 4*det;
+  if (discriminant !== 0) return false;
+  const lambda = trace / 2;   // repeated eigenvalue
+  // check if matrix is actually scalar matrix (λI) => diagonalisable, exclude
+  const isScalar = (b === 0 && c === 0 && a === lambda && d === lambda);
+  if (isScalar) return false;
+  // also ensure it's not the zero matrix? zero matrix would have lambda=0, b=c=0 => scalar λI (already excluded)
+  return true;
+}
+
+// build the interactive quiz (inserted after the explanation)
+function buildQuizIntoContainer(containerDiv) {
+  if (!containerDiv) return;
+  // clear container
+  containerDiv.innerHTML = '';
+  
+  const quizWrapper = document.createElement('div');
+  quizWrapper.className = 'matrix-challenge';
+  
+  // description
+  const desc = document.createElement('p');
+  desc.style.fontSize = '0.95rem';
+  desc.style.marginBottom = '12px';
+  desc.style.whiteSpace = 'normal';
+  desc.style.wordBreak = 'normal';
+  desc.innerHTML = '<strong>🔍 Mini‑challenge:</strong> Using only entries 0 and 1, construct a $2 \\times 2$ real matrix that is NOT diagonalisable.';
+  quizWrapper.appendChild(desc);
+  
+  // two matrices layout (only one matrix needed, but we ask for one)
+  const matricesDiv = document.createElement('div');
+  matricesDiv.className = 'matrices-container';
+  const matrixDiv = document.createElement('div');
+  matrixDiv.innerHTML = '<strong>Your matrix $A$</strong>';
+  const grid = document.createElement('div');
+  grid.className = 'matrix-grid';
+  const inputs = [];
+  for (let i = 0; i < 4; i++) {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.maxLength = 1;
+    inp.classList.add('matrix-input');
+    inp.inputMode = 'numeric';
+    inp.setAttribute('placeholder', '0/1');
+    inp.addEventListener('input', function(e) {
+      let val = e.target.value;
+      if (val && !/^[01]$/.test(val)) {
+        e.target.value = '';
+      }
+    });
+    grid.appendChild(inp);
+    inputs.push(inp);
+  }
+  matrixDiv.appendChild(grid);
+  matricesDiv.appendChild(matrixDiv);
+  quizWrapper.appendChild(matricesDiv);
+  
+  // buttons
+  const buttonsDiv = document.createElement('div');
+  buttonsDiv.className = 'action-buttons';
+  const submitBtn = document.createElement('button');
+  submitBtn.innerText = 'Submit';
+  const hintBtn = document.createElement('button');
+  hintBtn.innerText = 'Give Hint';
+  const answerBtn = document.createElement('button');
+  answerBtn.innerText = 'Tell Me The Answer';
+  buttonsDiv.appendChild(submitBtn);
+  buttonsDiv.appendChild(hintBtn);
+  buttonsDiv.appendChild(answerBtn);
+  quizWrapper.appendChild(buttonsDiv);
+  
+  const submitMsgDiv = document.createElement('div');
+  submitMsgDiv.className = 'submit-msg';
+  const hintMsgDiv = document.createElement('div');
+  hintMsgDiv.className = 'hint-msg';
+  quizWrapper.appendChild(submitMsgDiv);
+  quizWrapper.appendChild(hintMsgDiv);
+  
+  let localQuizSolved = false;
+  
+  function getMatrixEntries() {
+    const vals = inputs.map(inp => {
+      const raw = inp.value.trim();
+      if (raw === '') return null;
+      const num = parseInt(raw, 10);
+      return (num === 0 || num === 1) ? num : null;
+    });
+    if (vals.some(v => v === null)) return null;
+    return vals;
+  }
+  
+  function freezeQuiz(disabled) {
+    inputs.forEach(inp => inp.disabled = disabled);
+    submitBtn.disabled = disabled;
+    hintBtn.disabled = disabled;
+    answerBtn.disabled = disabled;
+  }
+  
+  function showSubmitMessage(msg, isError = true) {
+    submitMsgDiv.innerHTML = msg;
+    submitMsgDiv.style.color = isError ? '#b91c1c' : '#15803d';
+    submitMsgDiv.style.fontWeight = '500';
+  }
+  
+  // submit handler
+  submitBtn.addEventListener('click', () => {
+    if (localQuizSolved || quizSolved) return;
+    const entries = getMatrixEntries();
+    if (!entries) {
+      showSubmitMessage('❌ Please fill all four entries with 0 or 1.', true);
+      return;
+    }
+    if (isNonDiagonalisableZeroOne(entries)) {
+      // correct!
+      localQuizSolved = true;
+      quizSolved = true;
+      freezeQuiz(true);
+      showSubmitMessage('✅ Perfect! That matrix is indeed non‑diagonalisable. Great job!', false);
+      // optional: extra visual feedback
+      if(window.MathJax) MathJax.typesetPromise();
+    } else {
+      showSubmitMessage('❌ Not quite. This matrix is diagonalisable (or does not meet the repeated‑eigenvalue condition). Try again!', true);
+    }
+  });
+  
+  // hint
+  hintBtn.addEventListener('click', () => {
+    if (localQuizSolved) return;
+    if (!hintMsgDiv.innerHTML.includes('Jordan block')) {
+      hintMsgDiv.innerHTML = '💡 Hint: For a 2×2 matrix to be non‑diagonalisable, it must have a single eigenvalue (repeated) but not be a constant multiple of the identity. Try matrices like $\\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ or $\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ (entries only 0/1).';
+      hintMsgDiv.style.color = '#2563eb';
+      hintMsgDiv.style.fontWeight = '500';
+      if(window.MathJax) MathJax.typesetPromise();
+    }
+  });
+  
+  // TELL ME THE ANSWER: list ALL 2x2 matrices with entries {0,1} that are non‑diagonalisable
+  answerBtn.addEventListener('click', () => {
+    if (localQuizSolved) return;
+    // replace whole quiz area with full enumeration
+    showFullAnswerListing(quizWrapper);
+  });
+  
+  containerDiv.appendChild(quizWrapper);
+}
+
+// generate full listing of all valid matrices (0/1 entries, not diagonalisable)
+function showFullAnswerListing(quizWrapperElement) {
+  // clear the quiz wrapper completely
+  quizWrapperElement.innerHTML = '';
+  
+  const titleDiv = document.createElement('div');
+  titleDiv.innerHTML = '<h3 style="margin-top: 0; font-size: 1.1rem;">📋 All 2×2 matrices with entries {0,1} that are NOT diagonalisable</h3>';
+  quizWrapperElement.appendChild(titleDiv);
+  
+  const listingDiv = document.createElement('div');
+  listingDiv.className = 'answer-listing';
+  
+  // enumerate all 16 matrices (0/1 entries)
+  const digits = [0, 1];
+  const validMatrices = [];
+  for (let a of digits) {
+    for (let b of digits) {
+      for (let c of digits) {
+        for (let d of digits) {
+          const entries = [a,b,c,d];
+          if (isNonDiagonalisableZeroOne(entries)) {
+            validMatrices.push(entries);
+          }
+        }
+      }
+    }
+  }
+  
+  if (validMatrices.length === 0) {
+    listingDiv.innerHTML = '<p>No matrices found? (should not happen)</p>';
+  } else {
+    // group by similar display, but just list them individually
+    const listContainer = document.createElement('div');
+    validMatrices.forEach(mat => {
+      const [a,b,c,d] = mat;
+      const latex = `$$\\begin{pmatrix} ${a} & ${b} \\\\ ${c} & ${d} \\end{pmatrix}$$`;
+      const matrixBox = document.createElement('div');
+      matrixBox.className = 'group-line';
+      matrixBox.innerHTML = latex;
+      listContainer.appendChild(matrixBox);
+    });
+    listingDiv.appendChild(listContainer);
+    
+    const footnote = document.createElement('p');
+    footnote.style.fontSize = '0.85rem';
+    footnote.style.marginTop = '16px';
+    footnote.style.color = '#2d3a4b';
+    footnote.innerHTML = '⭐ These are all defective matrices with repeated eigenvalue (λ = 0 or 1) that are not scalar matrices. Any of them is a correct answer.';
+    listingDiv.appendChild(footnote);
+  }
+  
+  quizWrapperElement.appendChild(listingDiv);
+  if(window.MathJax) MathJax.typesetPromise().then(() => {
+    // scroll the right panel so the user sees the full list
+    const rightPanel = document.querySelector('.right-panel');
+    if (rightPanel) {
+      rightPanel.scrollTop = rightPanel.scrollHeight;
+    }
+  });
+}
+
+// ----- Override loadCorrectPanel (the green panel after correct click) -----
+function loadCorrectPanel() {
+  if (stageCompleted && quizActive) return;
+  
+  // First part: the theoretical explanation (from original)
+  const explanationHTML = `
+    <div style="padding: 4px 0 8px 0;">
+      ✅ <strong>Correct!</strong> What the theory of linear algebra actually says is that the image of $C_j(X)$ is such that $(X-a_j)^{r_j}$ sends the image to $0$. 
+      It doesn't say that $X-a_j$ necessarily sends the image to $0$, which is what it means to have an eigenspace of eigenvalue $a_j$.
+    </div>
+    <hr>
+    <div><strong>🧩 Interactive Matrix Challenge</strong></div>
+  `;
+  
+  // set panel content with placeholders
+  setPanelContent(explanationHTML + '<div id="dynamicQuizZone"></div>');
+  
+  // now build the quiz inside the dedicated zone
+  const quizZone = document.getElementById('dynamicQuizZone');
+  if (quizZone) {
+    buildQuizIntoContainer(quizZone);
+  }
+  
+  rightPanelDiv.className = 'right-panel panel-green';
+  stageCompleted = true;
+  quizActive = true;
+  localStorage.setItem('completed_' + LEVEL_ID, 'true');
+  // disable further clicks on proof lines
+  document.querySelectorAll('.proof-line').forEach(ln => ln.style.pointerEvents = 'none');
+  if(window.MathJax) MathJax.typesetPromise();
+}
+
+function loadErrorPanel() {
+  if (stageCompleted) return;
+  rightPanelDiv.className = 'right-panel panel-red';
+  const tempDiv = document.createElement('div');
+  tempDiv.className = 'temp-msg';
+  tempDiv.innerText = '❌ Try again.';
+  panelContentDiv.insertBefore(tempDiv, panelContentDiv.firstChild);
+  setTimeout(() => {
+    if (tempDiv.parentNode) tempDiv.remove();
+    if (!stageCompleted && rightPanelDiv) rightPanelDiv.className = 'right-panel';
+  }, 1500);
+}
+
+// Build proof lines
+const containerProof = document.getElementById('proofLinesContainer');
+if (linesData && linesData.length) {
+  linesData.forEach((line, idx) => {
+    const lineDiv = document.createElement('div');
+    lineDiv.className = 'proof-line';
+    lineDiv.innerHTML = `<span class="bullet">•</span><span>${line}</span>`;
+    lineDiv.addEventListener('click', () => {
+      if (stageCompleted) return;
+      if (idx === correctLineIndex) {
+        loadCorrectPanel();
+      } else {
+        loadErrorPanel();
+      }
+    });
+    containerProof.appendChild(lineDiv);
+  });
+}
+
+if(window.MathJax) MathJax.typesetPromise();
+</script>
+<script src="nav.js"></script></body>
+</html>

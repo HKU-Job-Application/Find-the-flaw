@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Wrong Assumption - Math Level</title>
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true},options:{ignoreHtmlClass:'tex2jax_ignore',processHtmlClass:'tex2jax_process'}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+<style>
+*{box-sizing:border-box;} body{margin:0; font-family:'Segoe UI',system-ui; background:#f0f2f5; display:flex; height:100vh; overflow:hidden;}
+.game-container{display:flex; gap:30px; max-width:1400px; margin:20px auto; width:90%; flex:1;}
+.proof-panel{flex:2; background:white; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1); padding:20px; overflow-y:auto;}
+.statement{font-size:1.2rem; background:#eef2ff; padding:15px; border-radius:8px; border-left:6px solid #3b82f6; margin-bottom:25px;}
+.proof-line{padding:10px 12px; margin:8px 0; background:#f9f9f9; border-radius:6px; cursor:pointer; transition:background 0.2s, transform 0.1s; display:flex; align-items:baseline; gap:12px;}
+.proof-line:hover{background:#e0e7ff; transform:translateX(5px);}
+.bullet{font-weight:bold; font-size:1.2rem; min-width:32px;}
+.right-panel{flex:1.2; background:#fef9e3; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1); padding:20px; transition:background 0.2s; display:flex; flex-direction:column; border-left:6px solid #f59e0b; overflow-y:auto;}
+.right-panel.panel-red{background:#fee2e2; border-left-color:#ef4444;}
+.right-panel.panel-green{background:#dcfce7; border-left-color:#22c55e;}
+.message-area{font-size:1rem; margin-bottom:20px;}
+.back-button{margin-top:auto; padding-top:20px; text-align:center; border-top:1px solid #ddd;}
+.back-button button{background:#3b82f6; border:none; color:white; padding:10px 20px; border-radius:40px; width:100%; font-weight:bold; cursor:pointer;}
+.temp-msg{background:#ffdddd; padding:10px; border-radius:8px; margin-bottom:12px; text-align:center; color:#b91c1c;}
+/* quiz styles */
+.matrix-challenge {
+  margin-top: 8px;
+}
+.action-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin: 20px 0 12px;
+  flex-wrap: wrap;
+}
+.action-buttons button {
+  background: #3b82f6;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 40px;
+  font-weight: 600;
+  cursor: pointer;
+  color: white;
+  font-size: 0.85rem;
+  transition: 0.1s;
+}
+.action-buttons button:hover:not(:disabled) {
+  background: #2563eb;
+  transform: scale(1.02);
+}
+.action-buttons button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+.submit-msg {
+  margin: 12px 0 8px;
+  padding: 8px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.quiz-input {
+  text-align: center;
+  font-size: 1.2rem;
+  padding: 8px;
+  width: 120px;
+  margin: 12px auto;
+  display: block;
+  border: 2px solid #cbd5e1;
+  border-radius: 12px;
+  font-family: monospace;
+}
+.quiz-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px #bfdbfe;
+}
+.quiz-input:disabled {
+  background: #eef2ff;
+  color: #1e293b;
+}
+.answer-box {
+  background: #f1f5f9;
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 12px;
+  text-align: center;
+}
+hr {
+  margin: 18px 0;
+}
+</style>
+</head>
+<body><div class="game-container">
+<div class="proof-panel">
+<div class="statement">📌 <strong>False statement:</strong><br>For all real square matrices $X$, we have $X^2=X\implies X=0\text{ or }I$.</div>
+<div><strong>Proof:</strong></div>
+<div id="proofLinesContainer"></div>
+</div>
+<div class="right-panel panel-default" id="rightPanelGame"><div id="panelContent"><div style="padding: 8px;">⚡ <strong>Click on the line that contains the wrong assumption or doesn't logically follow from the previous steps.</strong><br>Only one line is incorrect.</div></div></div>
+</div>
+<script>
+const LEVEL_ID = "Linear_1";
+const linesData = ["If $X^2=X$, then $X^2-X=X(X-I)=0$.","This implies that either $X=0$ or $X-I=0$.","We could rewrite that as $X=0\\text{ or }I$."];
+const correctLineIndex = 1;
+let stageCompleted = false;
+let quizSolved = false;
+let quizActive = false;
+
+const rightPanelDiv = document.getElementById('rightPanelGame');
+const panelContentDiv = document.getElementById('panelContent');
+
+function setPanelContent(html) {
+    panelContentDiv.innerHTML = html;
+    if(window.MathJax) MathJax.typesetPromise();
+}
+function loadInitialPanel() { 
+    setPanelContent(`<div style="padding: 8px;">⚡ <strong>Click on the line that contains the wrong assumption or doesn't logically follow from the previous steps.</strong><br>Only one line is incorrect.</div>`); 
+    rightPanelDiv.className = 'right-panel panel-default'; 
+    stageCompleted = false;
+    quizSolved = false;
+    quizActive = false;
+}
+
+// ----- QUIZ: find n such that X^2 = X -----
+function buildQuiz() {
+    const container = document.createElement('div');
+    container.className = 'matrix-challenge';
+    
+    // description: no line breaks
+    const desc = document.createElement('p');
+    desc.style.fontSize = '0.95rem';
+    desc.style.marginBottom = '12px';
+    desc.style.whiteSpace = 'normal';
+    desc.style.wordBreak = 'normal';
+    desc.innerHTML = '<strong>📝 Small quiz:</strong> Can you name the unique positive integer $n$, such that $X = \\begin{bmatrix} \\frac{1}{n} & \\frac{1}{n} \\\\ \\frac{1}{n} & \\frac{1}{n} \\end{bmatrix}$ satisfies $X^2 = X$? Type it in the box below.';
+    container.appendChild(desc);
+    
+    // input field: only digits, max 4 digits
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.pattern = '\\d*';
+    input.maxLength = 4;
+    input.placeholder = 'enter n';
+    input.classList.add('quiz-input');
+    input.addEventListener('input', function(e) {
+        this.value = this.value.replace(/[^0-9]/g, '');
+    });
+    container.appendChild(input);
+    
+    // buttons
+    const buttonsDiv = document.createElement('div');
+    buttonsDiv.className = 'action-buttons';
+    const submitBtn = document.createElement('button');
+    submitBtn.innerText = 'Submit';
+    const answerBtn = document.createElement('button');
+    answerBtn.innerText = 'Tell Me The Answer';
+    buttonsDiv.appendChild(submitBtn);
+    buttonsDiv.appendChild(answerBtn);
+    container.appendChild(buttonsDiv);
+    
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'submit-msg';
+    container.appendChild(msgDiv);
+    
+    let localSolved = false;
+    
+    function disableAll(disabled) {
+        input.disabled = disabled;
+        submitBtn.disabled = disabled;
+        answerBtn.disabled = disabled;
+    }
+    
+    function showMessage(msg, isError = true) {
+        msgDiv.innerHTML = msg;
+        msgDiv.style.color = isError ? '#b91c1c' : '#15803d';
+        msgDiv.style.fontWeight = '500';
+    }
+    
+    submitBtn.addEventListener('click', () => {
+        if (localSolved) return;
+        let val = input.value.trim();
+        if (val === '') {
+            showMessage('❌ Please enter a positive integer.', true);
+            return;
+        }
+        const num = parseInt(val, 10);
+        if (isNaN(num) || num <= 0) {
+            showMessage('❌ Please enter a positive integer.', true);
+            return;
+        }
+        if (num === 2) {
+            localSolved = true;
+            quizSolved = true;
+            disableAll(true);
+            showMessage('✅ Correct! The unique positive integer is 2.', false);
+        } else {
+            showMessage('❌ Not quite. Try again!', true);
+        }
+    });
+    
+    answerBtn.addEventListener('click', () => {
+        if (localSolved) return;
+        // set input to 2, disable everything, show message
+        input.value = '2';
+        disableAll(true);
+        localSolved = true;
+        quizSolved = true;
+        showMessage('✅ The unique solution is 2.', false);
+    });
+    
+    return container;
+}
+
+// ----- Override loadCorrectPanel -----
+function loadCorrectPanel() {
+    if (stageCompleted && quizActive) return;
+    
+    // Explanation part
+    const explanationHTML = `
+        <div style="padding: 4px 0 8px 0;">
+            ✅ <strong>Correct!</strong> When you have square matrices $A,B$ such that $AB=0$, this doesn't necessarily mean that either $A=0$ or $B=0$.
+        </div>
+        <hr>
+        <div><strong>🧩 Interactive Quiz</strong></div>
+    `;
+    
+    setPanelContent(explanationHTML + '<div id="dynamicQuizZone"></div>');
+    
+    const quizZone = document.getElementById('dynamicQuizZone');
+    if (quizZone) {
+        const quiz = buildQuiz();
+        quizZone.appendChild(quiz);
+    }
+    
+    rightPanelDiv.className = 'right-panel panel-green';
+    stageCompleted = true;
+    quizActive = true;
+    localStorage.setItem('completed_' + LEVEL_ID, 'true');
+    document.querySelectorAll('.proof-line').forEach(ln => ln.style.pointerEvents = 'none');
+    if(window.MathJax) MathJax.typesetPromise();
+}
+
+function loadErrorPanel() { 
+    if (stageCompleted) return;
+    rightPanelDiv.className = 'right-panel panel-red';
+    const tempDiv = document.createElement('div'); tempDiv.className = 'temp-msg'; tempDiv.innerText = '❌ Try again.';
+    panelContentDiv.insertBefore(tempDiv, panelContentDiv.firstChild);
+    setTimeout(()=>{ if(tempDiv.parentNode) tempDiv.remove(); if(!stageCompleted && rightPanelDiv) rightPanelDiv.className = 'right-panel panel-default'; },1500);
+}
+
+// Build proof lines
+const container = document.getElementById('proofLinesContainer');
+if(linesData && linesData.length){
+    linesData.forEach((line,idx)=>{
+        const lineDiv = document.createElement('div'); lineDiv.className = 'proof-line';
+        lineDiv.innerHTML = `<span class="bullet">•</span><span>${line}</span>`;
+        lineDiv.addEventListener('click',()=>{
+            if(stageCompleted) return;
+            if(idx === correctLineIndex){ loadCorrectPanel(); stageCompleted=true; document.querySelectorAll('.proof-line').forEach(ln=>ln.style.pointerEvents='none'); }
+            else loadErrorPanel();
+        });
+        container.appendChild(lineDiv);
+    });
+}
+
+if(window.MathJax) MathJax.typesetPromise();
+</script>
+<script src="nav.js"></script></body>
+</html>
